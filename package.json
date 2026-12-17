@@ -1,0 +1,9 @@
+{
+  "name": "appstore",
+  "version": "1.0.0",
+  "description": "নিজের অ্যাপ স্টোর ওয়েবসাইট — একাউন্ট, APK আপলোড, আপডেট, সার্চ",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
