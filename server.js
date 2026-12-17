@@ -14,7 +14,11 @@ const scrypt = promisify(crypto.scrypt);
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
-const PUBLIC_DIR = path.join(__dirname, 'public');
+// Normally the website files live in ./public. If they were uploaded next to server.js
+// (flat layout, easier on phones), serve only the three site files from the root.
+const HAS_PUBLIC = fs.existsSync(path.join(__dirname, 'public', 'index.html'));
+const PUBLIC_DIR = HAS_PUBLIC ? path.join(__dirname, 'public') : __dirname;
+const FLAT_ALLOWED = new Set(['index.html', 'style.css', 'app.js']);
 const MAX_APK_MB = Number(process.env.MAX_APK_MB) || 200;
 const MAX_APK = MAX_APK_MB * 1024 * 1024;
 const MAX_LOGO = 2 * 1024 * 1024;
@@ -574,6 +578,7 @@ async function serveStatic(req, res, url) {
   if (rel === '/' || !path.extname(rel)) rel = '/index.html';
   const file = path.join(PUBLIC_DIR, path.normalize(rel));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) throw new HttpError(403, 'নিষেধ');
+  if (!HAS_PUBLIC && (path.dirname(file) !== PUBLIC_DIR || !FLAT_ALLOWED.has(path.basename(file)))) throw new HttpError(404, 'পাওয়া যায়নি');
   let st;
   try { st = await fsp.stat(file); } catch { throw new HttpError(404, 'পাওয়া যায়নি'); }
   if (!st.isFile()) throw new HttpError(404, 'পাওয়া যায়নি');
